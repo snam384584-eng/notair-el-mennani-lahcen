@@ -1,0 +1,6 @@
+{
+  "name": "Étude Notariale — المناني لحسن / El mennani lahcen (انزكان)",
+  "description": "Executive Notary Office Management System for المناني لحسن / El mennani lahcen (انزكان) — dossier tracking, smart legal checklists, ANCFCC & DGI workflows, accounting ledgers, OCR, and client portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

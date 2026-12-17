@@ -1,0 +1,440 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated staff member of the notary office with RBAC role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "role": { "type": "string", "enum": ["NOTARY", "CLERC", "ACCOUNTANT", "ADMIN"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role", "isActive", "createdAt", "updatedAt"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Individual or corporate party with encrypted CIN and contact metadata.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "cinEncrypted": { "type": "string", "minLength": 4, "maxLength": 512 },
+        "cinHash": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "cinMasked": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 180 },
+        "address": { "type": "string", "maxLength": 300 },
+        "clientType": { "type": "string", "enum": ["INDIVIDUAL", "COMPANY"] },
+        "companyRc": { "type": "string", "maxLength": 64 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deletedAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "cinEncrypted", "cinHash", "cinMasked", "clientType", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Dossier": {
+      "title": "Dossier",
+      "description": "Core notarial case file with procedure stage, SLA deadline, blocker reason, and tracking token.",
+      "type": "object",
+      "properties": {
+        "referenceCode": { "type": "string", "minLength": 5, "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "contractType": { "type": "string", "enum": ["REAL_ESTATE_SALE", "MORTGAGE", "POWER_OF_ATTORNEY", "COMPANY_FORMATION", "OTHER"] },
+        "titreFoncierNumber": { "type": "string", "maxLength": 64 },
+        "propertyLocation": { "type": "string", "maxLength": 250 },
+        "conservationFonciere": { "type": "string", "maxLength": 120 },
+        "surfaceSqm": { "type": "number" },
+        "declaredValueMad": { "type": "number" },
+        "status": { "type": "string", "enum": ["MISSING_DOCS", "DRAFTING", "READY_TO_SIGN", "REGISTRATION", "COMPLETED", "ARCHIVED"] },
+        "isArchived": { "type": "boolean" },
+        "preArchiveStage": { "type": "string", "maxLength": 40 },
+        "procedureStage": { "type": "string", "maxLength": 80 },
+        "slaDeadline": { "type": "string", "maxLength": 40 },
+        "blockerReason": { "type": "string", "maxLength": 300 },
+        "assignedClercId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "assignedClercName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientTrackingToken": { "type": "string", "minLength": 8, "maxLength": 64, "pattern": "^[a-zA-Z0-9\\-]+$" },
+        "notesEncrypted": { "type": "string", "maxLength": 4000 },
+        "corporateInfoJson": { "type": "string", "maxLength": 2000 },
+        "regulatoryJson": { "type": "string", "maxLength": 4000 },
+        "nextAppointmentJson": { "type": "string", "maxLength": 1000 },
+        "deletedAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceCode", "title", "contractType", "status", "assignedClercId", "assignedClercName", "ownerUid", "clientTrackingToken", "createdAt", "updatedAt"]
+    },
+    "DossierParty": {
+      "title": "DossierParty",
+      "description": "Link between a dossier and an involved party role.",
+      "type": "object",
+      "properties": {
+        "dossierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partyRole": { "type": "string", "enum": ["SELLER", "BUYER", "BORROWER", "LENDER_BANK", "PRINCIPAL", "AGENT", "MANAGING_PARTNER", "PROXY", "PARTNER", "SHAREHOLDER"] },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "cinMasked": { "type": "string", "maxLength": 40 },
+        "cinOrRc": { "type": "string", "maxLength": 64 },
+        "iceNumber": { "type": "string", "maxLength": 64 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 180 },
+        "city": { "type": "string", "maxLength": 120 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dossierId", "clientId", "partyRole", "fullName", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "DocumentTemplate": {
+      "title": "DocumentTemplate",
+      "description": "Contract-specific mandatory document checklist blueprint.",
+      "type": "object",
+      "properties": {
+        "contractType": { "type": "string", "enum": ["REAL_ESTATE_SALE", "MORTGAGE", "POWER_OF_ATTORNEY", "COMPANY_FORMATION", "OTHER"] },
+        "documentName": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 80 },
+        "requiredFrom": { "type": "string", "enum": ["CLIENT", "OFFICE"] },
+        "isMandatory": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contractType", "documentName", "category", "requiredFrom", "isMandatory", "createdAt"]
+    },
+    "DossierDocument": {
+      "title": "DossierDocument",
+      "description": "Checklist document tracked inside a dossier with OCR provenance and SHA-256 hash.",
+      "type": "object",
+      "properties": {
+        "dossierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "documentName": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 80 },
+        "requiredFrom": { "type": "string", "enum": ["CLIENT", "OFFICE"] },
+        "isMandatory": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["PENDING", "UPLOADED", "VERIFIED", "REJECTED", "EXPIRING_SOON"] },
+        "sourceType": { "type": "string", "enum": ["MANUAL", "AI_EXTRACTED", "OFFICIAL_VERIFIED"] },
+        "approvalStatus": { "type": "string", "enum": ["PENDING_REVIEW", "VALIDATED_BY_NOTARY", "REJECTED"] },
+        "filePath": { "type": "string", "maxLength": 300 },
+        "originalFilePath": { "type": "string", "maxLength": 300 },
+        "processedFilePath": { "type": "string", "maxLength": 300 },
+        "signedUrl": { "type": "string", "maxLength": 600 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "fileHash": { "type": "string", "maxLength": 64 },
+        "ocrExtractedJson": { "type": "string", "maxLength": 8000 },
+        "confirmedFieldsJson": { "type": "string", "maxLength": 4000 },
+        "extractedAssetsJson": { "type": "string", "maxLength": 8000 },
+        "ocrConfidence": { "type": "number" },
+        "ocrVerifiedAt": { "type": "string", "maxLength": 64 },
+        "verifiedById": { "type": "string", "maxLength": 128 },
+        "uploadedBy": { "type": "string", "maxLength": 120 },
+        "uploadedAt": { "type": "string", "maxLength": 40 },
+        "expiryDate": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dossierId", "documentName", "requiredFrom", "isMandatory", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "DeedDraft": {
+      "title": "DeedDraft",
+      "description": "Structured FR/AR notarial deed draft with validation warnings and Notary approval status.",
+      "type": "object",
+      "properties": {
+        "dossierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contractType": { "type": "string", "enum": ["REAL_ESTATE_SALE", "MORTGAGE", "POWER_OF_ATTORNEY", "COMPANY_FORMATION", "OTHER"] },
+        "language": { "type": "string", "enum": ["FR", "AR", "BILINGUAL"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "structuredClausesJson": { "type": "string", "maxLength": 20000 },
+        "renderedContent": { "type": "string", "maxLength": 30000 },
+        "validationWarningsJson": { "type": "string", "maxLength": 6000 },
+        "signaturesJson": { "type": "string", "maxLength": 16000 },
+        "stampsJson": { "type": "string", "maxLength": 8000 },
+        "status": { "type": "string", "enum": ["DRAFT", "UNDER_REVIEW", "APPROVED_BY_NOTARY"] },
+        "currentVersion": { "type": "integer" },
+        "approvedBy": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dossierId", "contractType", "language", "title", "status", "currentVersion", "createdBy", "createdAt", "updatedAt"]
+    },
+    "DeedVersion": {
+      "title": "DeedVersion",
+      "description": "Immutable snapshot of a deed draft version.",
+      "type": "object",
+      "properties": {
+        "deedDraftId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "versionNumber": { "type": "integer" },
+        "language": { "type": "string", "enum": ["FR", "AR", "BILINGUAL"] },
+        "structuredClausesJson": { "type": "string", "maxLength": 20000 },
+        "renderedContent": { "type": "string", "maxLength": 30000 },
+        "status": { "type": "string", "enum": ["DRAFT", "UNDER_REVIEW", "APPROVED_BY_NOTARY"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deedDraftId", "versionNumber", "language", "status", "createdBy", "createdAt"]
+    },
+    "DossierTimeline": {
+      "title": "DossierTimeline",
+      "description": "Chronological workflow or internal note entry for a dossier.",
+      "type": "object",
+      "properties": {
+        "dossierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actionTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "visibleToClient": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dossierId", "actionTitle", "description", "visibleToClient", "createdBy", "createdAt"]
+    },
+    "ProcedureStep": {
+      "title": "ProcedureStep",
+      "description": "Administrative/legal milestone with SLA deadline and blocker tracking.",
+      "type": "object",
+      "properties": {
+        "dossierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stepOrder": { "type": "integer" },
+        "stepTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "authorityName": { "type": "string", "maxLength": 80 },
+        "ownerRole": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["PENDING", "IN_PROGRESS", "COMPLETED", "BLOCKED"] },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "blockerReason": { "type": "string", "maxLength": 300 },
+        "alertFlag": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dossierId", "stepOrder", "stepTitle", "ownerRole", "status", "alertFlag", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ComplianceItem": {
+      "title": "ComplianceItem",
+      "description": "Justice, DGI, ANCFCC, and LBC-FT inspection readiness item.",
+      "type": "object",
+      "properties": {
+        "authority": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "referenceCode": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "requirement": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["COMPLIANT", "ACTION_REQUIRED"] },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "alertFlag": { "type": "boolean" },
+        "verifiedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authority", "referenceCode", "title", "requirement", "status", "alertFlag", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Scheduled signing or client consultation.",
+      "type": "object",
+      "properties": {
+        "dossierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "scheduledAt": { "type": "string", "minLength": 8, "maxLength": 40 },
+        "room": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["SCHEDULED", "COMPLETED", "CANCELLED"] },
+        "confirmedByClient": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dossierId", "title", "scheduledAt", "status", "confirmedByClient", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "FinancialEntry": {
+      "title": "FinancialEntry",
+      "description": "Segregated accounting entry with reversal protection and encrypted reference note.",
+      "type": "object",
+      "properties": {
+        "dossierId": { "type": "string", "maxLength": 128 },
+        "accountScope": { "type": "string", "enum": ["CLIENT_FUNDS_PROVISION", "DISBURSEMENT_TAX_REGISTRY", "OFFICE_HONORAIRES", "OFFICE_EXPENSE"] },
+        "entryType": { "type": "string", "enum": ["DEPOSIT", "REGISTRATION_TAX", "LAND_REGISTRY_FEE", "NOTARY_FEE", "EXPENSE", "REVERSAL"] },
+        "direction": { "type": "string", "enum": ["CREDIT", "DEBIT"] },
+        "label": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "amount": { "type": "number" },
+        "tvaAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["VIREMENT_BANCAIRE", "CHEQUE_CERTIFIE", "ESPECES", "PRELEVEMENT"] },
+        "referenceNumber": { "type": "string", "maxLength": 80 },
+        "entryDate": { "type": "string", "maxLength": 40 },
+        "isReconciled": { "type": "boolean" },
+        "reversesEntryId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["PAID", "PENDING", "REVERSED"] },
+        "referenceNoteEncrypted": { "type": "string", "maxLength": 1000 },
+        "referenceNoteMasked": { "type": "string", "maxLength": 120 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["accountScope", "entryType", "direction", "label", "amount", "paymentMethod", "entryDate", "isReconciled", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Reconciliation": {
+      "title": "Reconciliation",
+      "description": "Exportable period accounting reconciliation snapshot.",
+      "type": "object",
+      "properties": {
+        "periodStart": { "type": "string", "maxLength": 40 },
+        "periodEnd": { "type": "string", "maxLength": 40 },
+        "totalClientProvisionsMad": { "type": "number" },
+        "totalDisbursementsMad": { "type": "number" },
+        "netClientEscrowMad": { "type": "number" },
+        "totalOfficeHonorairesMad": { "type": "number" },
+        "totalOfficeExpensesMad": { "type": "number" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["periodStart", "periodEnd", "totalClientProvisionsMad", "totalDisbursementsMad", "netClientEscrowMad", "totalOfficeHonorairesMad", "totalOfficeExpensesMad", "createdBy", "createdAt"]
+    },
+    "AiConversation": {
+      "title": "AiConversation",
+      "description": "AI assistant conversation scoped strictly to INTERNAL_STAFF or CLIENT_PORTAL.",
+      "type": "object",
+      "properties": {
+        "contextScope": { "type": "string", "enum": ["INTERNAL_STAFF", "CLIENT_PORTAL"] },
+        "dossierId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contextScope", "title", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Individual AI chat message with cited dossier/document IDs and feedback rating.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["USER", "ASSISTANT"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "citedDossierIds": { "type": "array" },
+        "citedDocumentIds": { "type": "array" },
+        "feedbackRating": { "type": "string", "enum": ["UP", "DOWN"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "role", "content", "createdBy", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable compliance audit record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 180 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "entityType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ipAddress": { "type": "string", "maxLength": 64 },
+        "metadataJson": { "type": "string", "maxLength": 1000 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "action", "entityType", "entityId", "ipAddress", "timestamp"]
+    },
+    "OfficeSettings": {
+      "title": "OfficeSettings",
+      "description": "Official notary office profile, working hours, and compliance configuration.",
+      "type": "object",
+      "properties": {
+        "notaryName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "mapsUrl": { "type": "string", "minLength": 10, "maxLength": 300, "pattern": "^https://" },
+        "address": { "type": "string", "maxLength": 240 },
+        "workingHours": { "type": "string", "maxLength": 200 },
+        "jurisdictionNote": { "type": "string", "maxLength": 300 },
+        "defaultLanguage": { "type": "string", "enum": ["ar", "fr", "en"] },
+        "complianceConfigJson": { "type": "string", "maxLength": 2000 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notaryName", "city", "phone", "mapsUrl", "updatedBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/office_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/OfficeSettings" },
+      "description": "Notary office profile, working hours, and compliance config editable by NOTARY/ADMIN."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles and RBAC roles."
+    },
+    "/clients/{clientId}": {
+      "schema": { "$ref": "#/entities/Client" },
+      "description": "Encrypted client registry."
+    },
+    "/dossiers/{dossierId}": {
+      "schema": { "$ref": "#/entities/Dossier" },
+      "description": "Primary notarial dossiers."
+    },
+    "/dossiers/{dossierId}/parties/{partyId}": {
+      "schema": { "$ref": "#/entities/DossierParty" },
+      "description": "Parties linked to a dossier."
+    },
+    "/dossiers/{dossierId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/DossierDocument" },
+      "description": "Smart checklist documents per dossier with OCR metadata."
+    },
+    "/dossiers/{dossierId}/deed_drafts/{draftId}": {
+      "schema": { "$ref": "#/entities/DeedDraft" },
+      "description": "AI-assisted and Notary-approved deed drafts."
+    },
+    "/dossiers/{dossierId}/deed_drafts/{draftId}/versions/{versionId}": {
+      "schema": { "$ref": "#/entities/DeedVersion" },
+      "description": "Immutable version snapshots of deed drafts."
+    },
+    "/dossiers/{dossierId}/procedure_steps/{stepId}": {
+      "schema": { "$ref": "#/entities/ProcedureStep" },
+      "description": "Administrative and legal milestones per dossier."
+    },
+    "/dossiers/{dossierId}/timeline/{eventId}": {
+      "schema": { "$ref": "#/entities/DossierTimeline" },
+      "description": "Workflow timeline and internal notes per dossier."
+    },
+    "/dossiers/{dossierId}/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Appointments scoped to a dossier."
+    },
+    "/dossiers/{dossierId}/financial_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/FinancialEntry" },
+      "description": "Dossier-scoped financial ledger entries."
+    },
+    "/accounting_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/FinancialEntry" },
+      "description": "Office-wide segregated accounting ledger entries."
+    },
+    "/reconciliations/{reconciliationId}": {
+      "schema": { "$ref": "#/entities/Reconciliation" },
+      "description": "Periodic accounting reconciliations."
+    },
+    "/compliance_items/{itemId}": {
+      "schema": { "$ref": "#/entities/ComplianceItem" },
+      "description": "Regulatory & Justice inspection readiness items."
+    },
+    "/ai_conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/AiConversation" },
+      "description": "Staff AI Copilot conversation headers."
+    },
+    "/ai_conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiMessage" },
+      "description": "AI conversation messages with citations and feedback."
+    },
+    "/document_templates/{templateId}": {
+      "schema": { "$ref": "#/entities/DocumentTemplate" },
+      "description": "Default document checklist templates by contract type."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable security audit trail."
+    }
+  }
+}

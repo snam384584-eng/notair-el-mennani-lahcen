@@ -1,39 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
-import {
-  onAuthStateChanged,
-  signInWithPopup,
-  signOut,
-  User as FirebaseUser,
-} from 'firebase/auth';
-import {
-  addDoc,
-  collection,
-  doc,
-  getDoc,
-  serverTimestamp,
-} from 'firebase/firestore';
-import { auth, db, googleProvider } from './firebase';
-import {
-  exchangeSessionCookie,
-  fetchOfficeSettings,
-  logoutSessionCookie,
-} from './lib/apiClient';
-import { handleFirestoreError, OperationType } from './lib/firestoreErrors';
-import {
-  deleteChecklistDoc,
-  deletePartyDoc,
-  hydrateWorkspaceFromFirestore,
-  mapUiStageToBackend,
-  syncChecklistDoc,
-  syncComplianceItemDoc,
-  syncDeedDraftVersionDoc,
-  syncDossierFinancialEntry,
-  syncDossierRoot,
-  syncOperatingAccountingEntry,
-  syncPartyDoc,
-  syncTimelineEventDoc,
-} from './lib/firestoreSync';
+import { loadLocalState, saveLocalState } from './lib/localstorageservice';
 import {
   DEFAULT_OFFICE_SETTINGS,
   INITIAL_DOSSIERS,
@@ -77,7 +44,6 @@ import { CopilotWidget } from './components/CopilotWidget';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
 
-// Mapping helpers centralized in ./lib/firestoreSync
 
 function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -91,7 +57,16 @@ export default function App() {
   const initialParams = new URLSearchParams(window.location.search);
   const portalParam = initialParams.get('portal');
 
-  const [dossiers, setDossiers] = useState<Dossier[]>(INITIAL_DOSSIERS);
+ const [dossiers, setDossiers] = useState<Dossier[]>(() =>
+  loadLocalState('etude_dossiers_v1', INITIAL_DOSSIERS)
+);
+useEffect(() => {
+  saveLocalState('etude_dossiers_v1', dossiers);
+}, [dossiers]);
+
+useEffect(() => {
+  saveLocalState('etude_appointments_v1', appointments);
+}, [appointments]);
   const [appointments, setAppointments] =
     useState<ClientAppointment[]>(TODAY_APPOINTMENTS);
 
@@ -109,7 +84,7 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userRole, setUserRole] = useState<UserRole>('Notaire');
 
-  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  
   const [authUser, setAuthUser] = useState<{
     uid: string;
     fullName: string;
